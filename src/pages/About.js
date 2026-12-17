@@ -120,11 +120,8 @@ const About = ({ mode }) => {
         </h2>
 
         <p className="max-w-3xl leading-7 mb-14 text-lg" style={{ color: muted }}>
-          I'm a Full Stack Developer with experience in the MERN Stack, REST APIs,
-          PHP/MySQL applications, and Java desktop software. I love designing
-          modern UIs and building high-performance applications.
+          Full Stack Developer experienced in building end-to-end web applications and desktop tools with MongoDB, Express, React, Node.js (MERN), REST APIs, PHP/MySQL, and Java. Strong focus on intuitive UI design, maintainable code, and performance optimization from frontend interactions to backend data flows.
         </p>
-
         {sections.map((section, sIdx) => (
           <section key={sIdx} className="mb-14">
             <h4
