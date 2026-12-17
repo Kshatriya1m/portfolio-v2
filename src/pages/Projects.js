@@ -46,59 +46,218 @@ const Projects = (props) => {
   const violet = "#8B5CF6";
 
   const display = "'Space Grotesk', sans-serif";
+  const body = "'Inter', sans-serif";
 
   return (
-    <div style={{ backgroundColor: bg, color: text }} className="min-h-screen px-4 sm:px-10 py-16">
+    <div
+      style={{
+        backgroundColor: bg,
+        color: text,
+        fontFamily: body,
+        backgroundImage: `radial-gradient(${border} 1px, transparent 1px)`,
+        backgroundSize: "24px 24px",
+      }}
+      className="min-h-screen px-4 sm:px-10 py-20"
+    >
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
-        .project-card { transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
-        .project-card:hover { transform: translateY(-6px); border-color: ${indigo}; box-shadow: 0 20px 40px -20px rgba(99,102,241,0.45); }
+
         .gradient-text {
           background: linear-gradient(90deg, ${indigo}, ${violet});
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
         }
+
+        .project-card {
+          position: relative;
+          transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                      border-color 0.3s ease,
+                      box-shadow 0.3s ease;
+        }
+
+        .project-card::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 0;
+          height: 3px;
+          width: 100%;
+          background: linear-gradient(90deg, ${indigo}, ${violet});
+          transform: scaleX(0);
+          transform-origin: left;
+          transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+          z-index: 2;
+        }
+
+        .project-card:hover {
+          transform: translateY(-6px);
+          border-color: ${indigo};
+          box-shadow: 0 22px 44px -22px rgba(99, 102, 241, 0.45);
+        }
+
+        .project-card:hover::before {
+          transform: scaleX(1);
+        }
+
+        .card-arrow {
+          transition: transform 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .project-card:hover .card-arrow {
+          transform: translate(3px, -3px);
+          color: ${indigo};
+          border-color: ${indigo};
+        }
+
+        .card-index {
+          transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .project-card:hover .card-index {
+          color: ${indigo};
+          transform: translateY(-2px);
+        }
       `}</style>
 
       <div className="max-w-6xl mx-auto">
-        <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: indigo }}>
-          Selected Work
-        </p>
-        <h2 className="gradient-text text-4xl sm:text-5xl font-bold mb-12" style={{ fontFamily: display }}>
-          Projects
-        </h2>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((p, index) => (
-            <div
-              key={index}
-              className="project-card relative p-6 rounded-2xl overflow-hidden hover:scale-105"
-              style={{ backgroundColor: panel, border: `1px solid ${border}` }}
-            >
+        {/* Section Header */}
+        <div
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-12"
+          style={{ borderBottom: `1px solid ${border}` }}
+        >
+          <div>
+            <div className="inline-flex items-center gap-2 mb-3">
               <span
-                className="absolute -top-2 -right-1 font-bold select-none"
-                style={{ fontFamily: display, fontSize: "4rem", color: panelAlt, lineHeight: 1, zIndex: 0 }}
+                className="w-6 h-[2px] rounded-full"
+                style={{ background: `linear-gradient(90deg, ${indigo}, ${violet})` }}
+              />
+              <p
+                className="text-xs font-semibold uppercase tracking-widest"
+                style={{ color: indigo }}
               >
-                {String(index + 1).padStart(2, "0")}
-              </span>
-
-              <div className="relative" style={{ zIndex: 1 }}>
-                <h3 className="text-xl font-bold" style={{ fontFamily: display }}>
-                  {p.title}
-                </h3>
-                <p className="mt-2 text-sm" style={{ color: muted }}>
-                  {p.desc}
-                </p>
-                <span
-                  className="inline-block mt-4 text-xs px-2.5 py-1 rounded-full font-medium"
-                  style={{ backgroundColor: panelAlt, color: violet }}
-                >
-                  {p.stack}
-                </span>
-              </div>
+                Selected Work
+              </p>
             </div>
-          ))}
+            <h2
+              className="gradient-text text-4xl sm:text-5xl font-bold leading-tight"
+              style={{ fontFamily: display }}
+            >
+              Projects
+            </h2>
+          </div>
+
+          <div
+            className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 rounded-full text-xs font-semibold"
+            style={{
+              backgroundColor: panel,
+              border: `1px solid ${border}`,
+              color: muted,
+            }}
+          >
+            <span
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: violet }}
+            />
+            <span>{String(projects.length).padStart(2, "0")} Featured Builds</span>
+          </div>
+        </div>
+
+        {/* Projects Grid */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {projects.map((p, index) => {
+            const stackItems = p.stack.split("/").map((s) => s.trim());
+
+            return (
+              <article
+                key={index}
+                className="project-card flex flex-col justify-between p-7 rounded-2xl overflow-hidden"
+                style={{
+                  backgroundColor: panel,
+                  border: `1px solid ${border}`,
+                }}
+              >
+                {/* Decorative corner glow */}
+                <div
+                  className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full opacity-20 blur-2xl"
+                  style={{
+                    background: `radial-gradient(circle, ${violet}, transparent 70%)`,
+                  }}
+                />
+
+                {/* Top row: Index + Stack chips */}
+                <div className="relative flex items-start justify-between gap-3 mb-8" style={{ zIndex: 1 }}>
+                  <span
+                    className="card-index text-xs font-bold tracking-widest px-2.5 py-1 rounded-md"
+                    style={{
+                      fontFamily: display,
+                      backgroundColor: panelAlt,
+                      color: muted,
+                      border: `1px solid ${border}`,
+                    }}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    {stackItems.map((tech, i) => (
+                      <span
+                        key={i}
+                        className="text-[11px] px-2.5 py-1 rounded-full font-medium"
+                        style={{
+                          backgroundColor: panelAlt,
+                          color: violet,
+                          border: `1px solid ${border}`,
+                        }}
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Middle: Title & Description */}
+                <div className="relative flex-1" style={{ zIndex: 1 }}>
+                  <h3
+                    className="text-xl font-bold leading-snug tracking-tight"
+                    style={{ fontFamily: display, color: text }}
+                  >
+                    {p.title}
+                  </h3>
+                  <p
+                    className="mt-3 text-sm leading-relaxed"
+                    style={{ color: muted }}
+                  >
+                    {p.desc}
+                  </p>
+                </div>
+
+                {/* Bottom Footer */}
+                <div
+                  className="relative flex items-center justify-between pt-5 mt-7"
+                  style={{ borderTop: `1px dashed ${border}`, zIndex: 1 }}
+                >
+                  <span
+                    className="text-xs font-medium tracking-wide"
+                    style={{ color: muted }}
+                  >
+                    Case Study
+                  </span>
+
+                  <span
+                    className="card-arrow w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"
+                    style={{
+                      backgroundColor: panelAlt,
+                      color: text,
+                      border: `1px solid ${border}`,
+                    }}
+                  >
+                    ↗
+                  </span>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </div>
