@@ -72,32 +72,38 @@ const Projects = (props) => {
         .project-card {
           position: relative;
           transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-                      border-color 0.3s ease,
                       box-shadow 0.3s ease;
-        }
-
-        .project-card::before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: 0;
-          height: 3px;
-          width: 100%;
-          background: linear-gradient(90deg, ${indigo}, ${violet});
-          transform: scaleX(0);
-          transform-origin: left;
-          transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-          z-index: 2;
         }
 
         .project-card:hover {
           transform: translateY(-6px);
-          border-color: ${indigo};
           box-shadow: 0 22px 44px -22px rgba(99, 102, 241, 0.45);
         }
 
-        .project-card:hover::before {
-          transform: scaleX(1);
+        /* SVG border tracer */
+        .border-trace-svg {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+          z-index: 5;
+          overflow: visible;
+        }
+
+        .border-trace-rect {
+          fill: none;
+          stroke: url(#borderGrad);
+          stroke-width: 2.5;
+          stroke-linecap: round;
+          /* pathLength="100" lets us animate strictly from 0 to 100% regardless of card size */
+          stroke-dasharray: 100;
+          stroke-dashoffset: 100;
+          transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .project-card:hover .border-trace-rect {
+          stroke-dashoffset: 0;
         }
 
         .card-arrow {
@@ -119,6 +125,16 @@ const Projects = (props) => {
           transform: translateY(-2px);
         }
       `}</style>
+
+      {/* Shared SVG gradient definition */}
+      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+        <defs>
+          <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={indigo} />
+            <stop offset="100%" stopColor={violet} />
+          </linearGradient>
+        </defs>
+      </svg>
 
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
@@ -177,6 +193,20 @@ const Projects = (props) => {
                   border: `1px solid ${border}`,
                 }}
               >
+                {/* Animated perimeter border SVG */}
+                <svg className="border-trace-svg" aria-hidden="true">
+                  <rect
+                    className="border-trace-rect"
+                    x="1"
+                    y="1"
+                    width="calc(100% - 2px)"
+                    height="calc(100% - 2px)"
+                    rx="15"
+                    ry="15"
+                    pathLength="100"
+                  />
+                </svg>
+
                 {/* Decorative corner glow */}
                 <div
                   className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full opacity-20 blur-2xl"
@@ -186,7 +216,10 @@ const Projects = (props) => {
                 />
 
                 {/* Top row: Index + Stack chips */}
-                <div className="relative flex items-start justify-between gap-3 mb-8" style={{ zIndex: 1 }}>
+                <div
+                  className="relative flex items-start justify-between gap-3 mb-8"
+                  style={{ zIndex: 1 }}
+                >
                   <span
                     className="card-index text-xs font-bold tracking-widest px-2.5 py-1 rounded-md"
                     style={{
