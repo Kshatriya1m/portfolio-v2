@@ -69,11 +69,11 @@ const Projects = (props) => {
           Projects
         </h2>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 hover:scale-105">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {projects.map((p, index) => (
             <div
               key={index}
-              className="project-card relative p-6 rounded-2xl overflow-hidden"
+              className="project-card relative p-6 rounded-2xl overflow-hidden hover:scale-105"
               style={{ backgroundColor: panel, border: `1px solid ${border}` }}
             >
               <span
