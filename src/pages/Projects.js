@@ -73,7 +73,7 @@ const Projects = (props) => {
           {projects.map((p, index) => (
             <div
               key={index}
-              className="project-card relative p-6 rounded-2xl hover:scale-105"
+              className="project-card relative p-6 rounded-2xl overflow-hidden hover:scale-105"
               style={{ backgroundColor: panel, border: `1px solid ${border}` }}
             >
               <span
